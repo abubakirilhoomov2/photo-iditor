@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Image Editor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e3f2fd;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px #0001;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .editor {
+            display: flex;
+            gap: 20px;
+        }
+
+        .filters {
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        button.active {
+            background: #5575df;
+            color: white;
+        }
+
+        .slider {
+            margin-top: 20px;
+        }
+
+        .slider-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #5575df;
+        }
+
+        .rotate {
+            margin-top: 20px;
+        }
+
+        .rotate-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .rotate-buttons button {
+            flex: 1;
+            font-size: 18px;
+        }
+
+        .preview {
+            flex: 1;
+            min-width: 0;
+            height: 350px;
+            background: #f1f1f1;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #placeholder {
+            color: #888;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #reset {
+            color: #555;
+        }
+
+        #fileInput {
+            max-width: 220px;
+            font-size: 12px;
+        }
+
+        #fileInput::file-selector-button {
+            background: #737d80;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        #saveImage {
+            background: #5575df;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+        }
+
+        @media (max-width: 700px) {
+            .editor {
+                flex-direction: column;
+            }
+
+            .filters {
+                width: 100%;
+            }
+
+            .preview {
+                height: 280px;
+            }
+
+            .bottom {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            #fileInput {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Easy Image Editor</h2>
+
+        <div class="editor">
+
+            <div class="filters">
+
+                <p>Filters</p>
+
+                <div class="filter-buttons">
+
+                    <button class="filter-btn active" data-filter="brightness">
+                        Brightness
+                    </button>
+
+                    <button class="filter-btn" data-filter="saturation">
+                        Saturation
+                    </button>
+
+                    <button class="filter-btn" data-filter="inversion">
+                        Inversion
+                    </button>
+
+                    <button class="filter-btn" data-filter="grayscale">
+                        Grayscale
+                    </button>
+
+                </div>
+
+                <div class="slider">
+
+                    <div class="slider-info">
+                        <span id="filterName">Brightness</span>
+                        <span id="filterValue">100%</span>
+                    </div>
+
+                    <input
+                        type="range"
+                        id="slider"
+                        min="0"
+                        max="200"
+                        value="100"
+                    >
+
+                </div>
+
+                <div class="rotate">
+
+                    <p>Rotate & Flip</p>
+
+                    <div class="rotate-buttons">
+
+                        <button id="rotateLeft">↶</button>
+                        <button id="rotateRight">↷</button>
+                        <button id="flipHorizontal">⇋</button>
+                        <button id="flipVertical">⇅</button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="preview">
+
+                <p id="placeholder">
+                    Choose an image to start editing
+                </p>
+
+                <canvas id="canvas" hidden></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="bottom">
+
+            <button id="reset">RESET FILTERS</button>
+
+            <div class="actions">
+
+                <!-- INPUT ДЛЯ ВЫБОРА ФАЙЛА -->
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept="image/*"
+                >
+
+                <button id="saveImage">SAVE IMAGE</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="main.js"></script>
+
+</body>
+</html>
